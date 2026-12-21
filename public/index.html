@@ -20,7 +20,7 @@
   <div id="sceneWrap">
     <div id="scene" class="scene">
       <img id="bgImg" class="px" src="/assets/bg.png" alt="方塊風營地，柏熙同 Kaman 喺度" style="position:absolute;inset:0;width:390px;height:216px">
-      <div class="char" style="left:150px;top:132px">
+      <div class="char" id="c-me" style="left:150px;top:132px">
         <div class="bob"><div id="j-me" class="jumper"><img class="px" src="/assets/me.png" alt="" style="width:24px;height:54px"></div></div>
         <div class="tag" style="left:12px">柏熙</div>
         <div id="h-me" class="hearts"></div>
@@ -32,10 +32,17 @@
         <div id="h-gf" class="hearts"></div>
         <button class="tapBtn" id="tapGf" aria-label="撳 Kaman"></button>
       </div>
-      <div class="char" style="left:290px;top:162px">
+      <div class="char" id="c-pig" style="left:290px;top:162px">
         <div class="bob b3"><img class="px" src="/assets/pig.png" alt="Nana" style="width:39px;height:24px"></div>
       </div>
       <div id="flash" aria-hidden="true"></div>
+      <div id="hell" aria-hidden="true">
+        <div class="hellTint"></div>
+        <div class="hellBanner pix">地獄模式</div>
+        <div class="spiderWrap"><div class="thread"></div><img class="px" src="/assets/spider.png" alt="" style="width:33px;height:21px"></div>
+        <div class="cloudWrap"><img class="px" src="/assets/cloud.png" alt="" style="width:36px;height:21px"><img class="px bolt" src="/assets/bolt.png" alt="" style="width:24px;height:54px"></div>
+        <div id="dmg"></div>
+      </div>
       <div id="speech" class="speech" role="status"></div>
       <button id="bellBtn" class="iconBtn" aria-label="開手機通知" style="top:6px;right:6px"><span id="bellIcon"></span></button>
       <div id="toast" role="status" hidden></div>

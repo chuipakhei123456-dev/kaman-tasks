@@ -12,8 +12,8 @@ let S = null;
 let pass = store.get('pass');
 let tab = 'todo';
 let who = store.get('who');
-const MOODS = [['auto','自動'],['happy','開心'],['love','好愛你'],['normal','一般般'],['sad','唔開心'],['angry','嬲'],['furious','超嬲']];
-const MOOD_SAY = { happy: '乖仔', love: '好愛你！', normal: '', sad: '唔開心…', angry: '哼！', furious: '你死定喇！' };
+const MOODS = [['auto','自動'],['happy','開心'],['love','好愛你'],['normal','一般般'],['sad','唔開心'],['angry','嬲'],['furious','超嬲'],['hell','地獄']];
+const MOOD_SAY = { happy: '乖仔', love: '好愛你！', normal: '', sad: '唔開心…', angry: '哼！', furious: '你死定喇！', hell: '地獄模式開始！' };
 const TEAR = '<svg width="6" height="9" viewBox="0 0 2 3" shape-rendering="crispEdges"><rect x="0" y="1" width="2" height="2" fill="#5EB8FF"/><rect x="0" y="0" width="1" height="1" fill="#5EB8FF"/></svg>';
 
 async function api(path, body) {
@@ -64,10 +64,11 @@ function render() {
 
   // Kaman mood
   const gfChar = $('j-gf').closest('.char');
-  const mood = S.mood && S.mood !== 'auto' ? S.mood : (score < 50 || late.length > 0 ? 'angry' : score >= 90 ? 'happy' : 'normal');
-  const angry = mood === 'angry' || mood === 'furious';
+  const mood = S.mood && S.mood !== 'auto' ? S.mood : (score < 30 ? 'hell' : score < 50 || late.length > 0 ? 'angry' : score >= 90 ? 'happy' : 'normal');
+  const angry = mood === 'angry' || mood === 'furious' || mood === 'hell';
+  $('scene').classList.toggle('hell', mood === 'hell');
+  gfChar.classList.toggle('furious', mood === 'furious' || mood === 'hell');
   gfChar.classList.toggle('angry', mood === 'angry');
-  gfChar.classList.toggle('furious', mood === 'furious');
   $('scene').classList.toggle('furious', mood === 'furious');
   $('mood').className = 'mood' + (angry ? ' anger' : '');
   $('mood').innerHTML = angry ? ANGER : '';
@@ -247,6 +248,16 @@ setInterval(() => {
   else if (curMood === 'happy') heart('gf');
   else if (curMood === 'sad') tear();
 }, 1400);
+setInterval(() => {
+  if (curMood !== 'hell' || document.visibilityState !== 'visible') return;
+  const d = document.createElement('div');
+  d.className = 'dmgNum';
+  d.style.left = (150 + Math.round(Math.random() * 16)) + 'px';
+  d.style.top = '118px';
+  d.textContent = '-' + (1 + Math.floor(Math.random() * 3));
+  $('dmg').appendChild(d);
+  setTimeout(() => d.remove(), 1000);
+}, 1200);
 
 // ---------- push notifications ----------
 function urlB64ToUint8(s) { const p = '='.repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }

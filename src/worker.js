@@ -98,11 +98,11 @@ async function api(req, env, path) {
       await db.prepare('DELETE FROM adjust WHERE id = ?1').bind(b.id).run();
       break;
     case 'mood': {
-      const ok = ['auto', 'happy', 'love', 'normal', 'sad', 'angry', 'furious'];
+      const ok = ['auto', 'happy', 'love', 'normal', 'sad', 'angry', 'furious', 'hell'];
       const mood = ok.includes(b.mood) ? b.mood : 'auto';
       const msg = String(b.msg || '').trim().slice(0, 60);
       await db.batch([setMeta(db, 'mood', mood), setMeta(db, 'moodMsg', msg), setMeta(db, 'moodAt', now),
-        setMeta(db, 'lastMsg', ({ auto: '心情變返正常', happy: '而家好開心', love: '好愛你', normal: '一般般', sad: '有啲唔開心', angry: '嬲緊你', furious: '超級嬲！' })[mood] + (msg ? '：' + msg : '')), setMeta(db, 'lastMsgAt', now)]);
+        setMeta(db, 'lastMsg', ({ auto: '心情變返正常', happy: '而家好開心', love: '好愛你', normal: '一般般', sad: '有啲唔開心', angry: '嬲緊你', furious: '超級嬲！', hell: '開咗地獄模式！' })[mood] + (msg ? '：' + msg : '')), setMeta(db, 'lastMsgAt', now)]);
       await pushAll(env, await meta(db), 'me');
       break;
     }

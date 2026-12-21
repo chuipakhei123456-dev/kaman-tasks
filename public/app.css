@@ -82,3 +82,21 @@ button,input,select{font-family:inherit}
 @keyframes tear{from{transform:translateY(0)}to{transform:translateY(22px);opacity:0}}
 .furious .jumper{animation:shake .12s steps(2) infinite}
 @media (prefers-reduced-motion: reduce){.scene.furious #flash,.furious .jumper,.tear{animation:none}}
+
+#hell{display:none;position:absolute;inset:0;pointer-events:none}
+.scene.hell #hell{display:block}
+.hellTint{position:absolute;inset:0;background:rgba(160,0,0,.28);animation:blink 1.2s steps(1) infinite}
+.hellBanner{position:absolute;left:50%;top:4px;transform:translateX(-50%);padding:2px 10px;background:#000;color:#FF4040;font-size:14px;box-shadow:0 0 0 2px #FF4040}
+.spiderWrap{position:absolute;left:112px;top:0;width:33px;animation:spider 3.2s ease-in-out infinite}
+.thread{width:2px;height:200px;background:#EEE;margin-left:15px;margin-top:-200px}
+@keyframes spider{0%{transform:translateY(0)}35%{transform:translateY(112px)}45%{transform:translate(18px,116px) rotate(15deg)}55%{transform:translateY(112px)}85%{transform:translateY(112px)}100%{transform:translateY(0)}}
+.cloudWrap{position:absolute;left:118px;top:44px;width:36px;animation:cloud 2.4s ease-in-out infinite}
+@keyframes cloud{50%{transform:translateX(10px)}}
+.bolt{position:absolute;left:6px;top:20px;opacity:0;animation:bolt 1.2s steps(1) infinite}
+@keyframes bolt{0%,60%{opacity:0}62%,72%{opacity:1}74%,100%{opacity:0}}
+.scene.hell #c-pig{animation:charge 1.6s ease-in infinite}
+@keyframes charge{0%,8%{transform:none}35%{transform:translateX(-112px)}45%{transform:translateX(-106px) translateY(-8px)}60%{transform:translateX(-112px)}90%,100%{transform:none}}
+.scene.hell #c-me .jumper{animation:hit 1.2s steps(1) infinite}
+@keyframes hit{0%,60%{transform:none;filter:none}62%{transform:translateX(-4px) rotate(-8deg);filter:brightness(2.2)}70%{transform:translateX(3px);filter:none}78%{transform:none}}
+.dmgNum{position:absolute;color:#FF3030;font-family:DotGothic16,sans-serif;font-size:16px;text-shadow:2px 2px 0 #000;animation:heart 1s ease-out forwards}
+@media (prefers-reduced-motion: reduce){.hellTint,.spiderWrap,.cloudWrap,.bolt,.scene.hell #c-pig,.scene.hell #c-me .jumper,.dmgNum{animation:none}.spiderWrap{transform:translateY(112px)}.bolt{opacity:1}}
