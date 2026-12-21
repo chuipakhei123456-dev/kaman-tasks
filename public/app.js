@@ -64,7 +64,7 @@ function render() {
   gfChar.classList.toggle('angry', angry);
   $('mood').className = 'mood' + (angry ? ' anger' : '');
   $('mood').innerHTML = angry ? ANGER : '';
-  $('speech').textContent = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '老公好叻！' : score < 50 ? '哼！' : '';
+  $('speech').textContent = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖' : score < 50 ? '哼！' : '';
 
   // list
   const L = $('list');
