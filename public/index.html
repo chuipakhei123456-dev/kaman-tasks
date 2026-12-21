@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>柏熙交帶簿</title>
+<meta name="theme-color" content="#2B1F17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="交帶簿">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="icon" href="/assets/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app" class="dirt">
+  <div id="sceneWrap">
+    <div id="scene" class="scene">
+      <img id="bgImg" class="px" src="/assets/bg.png" alt="方塊風營地，柏熙同 Kaman 喺度" style="position:absolute;inset:0;width:390px;height:216px">
+      <div class="char" style="left:150px;top:132px">
+        <div class="bob"><div id="j-me" class="jumper"><img class="px" src="/assets/me.png" alt="" style="width:24px;height:54px"></div></div>
+        <div class="tag" style="left:12px">柏熙</div>
+        <div id="h-me" class="hearts"></div>
+      </div>
+      <div class="char" style="left:230px;top:132px">
+        <div class="bob b2"><div id="j-gf" class="jumper"><img class="px" src="/assets/gf.png" alt="" style="width:24px;height:54px"></div></div>
+        <div class="tag" style="left:12px">Kaman</div>
+        <div id="mood" class="mood" aria-hidden="true"></div>
+        <div id="h-gf" class="hearts"></div>
+        <button class="tapBtn" id="tapGf" aria-label="撳 Kaman"></button>
+      </div>
+      <div class="char" style="left:290px;top:162px">
+        <div class="bob b3"><img class="px" src="/assets/pig.png" alt="Nana" style="width:39px;height:24px"></div>
+      </div>
+      <div id="speech" class="speech" role="status"></div>
+      <button id="bellBtn" class="iconBtn" aria-label="開手機通知" style="top:6px;right:6px"><span id="bellIcon"></span></button>
+      <div id="toast" role="status" hidden></div>
+    </div>
+  </div>
+
+  <div class="stone panel">
+    <div class="row between">
+      <div>
+        <div style="font-size:12px;color:#D0D0D0">老公分數</div>
+        <div class="row" style="gap:10px;align-items:baseline"><span id="score" class="pix" style="font-size:40px;line-height:1">100</span><span id="rank" class="pix" style="font-size:15px;color:#FFFF55"></span></div>
+      </div>
+      <button class="mcBtn" id="resetBtn" style="width:96px;font-size:12px">新一個月<br>重新計</button>
+    </div>
+    <div id="hearts"></div>
+    <div id="summary" style="font-size:12px;color:#D0D0D0"></div>
+  </div>
+
+  <div id="tabs">
+    <button class="tabBtn on" data-tab="todo">要做</button>
+    <button class="tabBtn" data-tab="note">要記</button>
+    <button class="tabBtn" data-tab="done">做完</button>
+  </div>
+  <div id="list" class="list"></div>
+
+  <div class="stone panel" id="addBar">
+    <div id="addTodo" style="display:flex;flex-direction:column;gap:6px">
+      <label for="tTitle" style="font-size:12px;color:#D0D0D0">Kaman 叫你做咩？</label>
+      <input id="tTitle" class="textIn" placeholder="例如：買生日蛋糕" enterkeyhint="done">
+      <div class="row" style="gap:6px">
+        <label class="sr" for="tDue">時限</label>
+        <input id="tDue" class="textIn" type="datetime-local" style="flex:1;min-width:0;font-size:14px">
+        <label class="sr" for="tPen">遲咗扣幾多分</label>
+        <select id="tPen" class="textIn" style="width:92px;font-size:14px;padding:0 4px">
+          <option value="5">扣 5</option><option value="10" selected>扣 10</option><option value="20">扣 20</option><option value="50">扣 50</option>
+        </select>
+        <button class="mcBtn green" id="tAdd" style="width:56px;font-size:16px">加</button>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap" id="quickDue"></div>
+    </div>
+    <div id="addNote" style="display:none;flex-direction:column;gap:6px">
+      <label for="nText" style="font-size:12px;color:#D0D0D0">Kaman 要你記住咩？</label>
+      <div class="row" style="gap:6px"><input id="nText" class="textIn" placeholder="例如：佢唔食芫荽" enterkeyhint="done" style="flex:1;min-width:0"><button class="mcBtn green" id="nAdd" style="width:56px;font-size:16px">記</button></div>
+    </div>
+  </div>
+
+  <div id="gate" class="dirt cover" hidden>
+    <div class="pix" style="font-size:30px;color:#FFFF55;text-shadow:3px 3px 0 #3F3F15">柏熙交帶簿</div>
+    <div style="font-size:14px;color:#D0D0D0">輸入通行碼</div>
+    <input id="passIn" class="textIn" style="max-width:260px;text-align:center" type="password" autocomplete="current-password">
+    <div id="passErr" style="color:#FF8080;font-size:13px"></div>
+    <button class="mcBtn green" id="passOk" style="min-width:160px">確定</button>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
