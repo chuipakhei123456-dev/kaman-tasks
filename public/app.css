@@ -103,3 +103,11 @@ button,input,select{font-family:inherit}
 @keyframes hit{0%,60%{transform:none;filter:none}62%{transform:translateX(-4px) rotate(-8deg);filter:brightness(2.2)}70%{transform:translateX(3px);filter:none}78%{transform:none}}
 .dmgNum{position:absolute;color:#FF3030;font-family:DotGothic16,sans-serif;font-size:16px;text-shadow:2px 2px 0 #000;animation:heart 1s ease-out forwards}
 @media (prefers-reduced-motion: reduce){.hellTint,.spiderWrap,.cloudWrap,.bolt,.scene.hell #c-pig,.scene.hell #c-me .jumper,.dmgNum{animation:none}.spiderWrap{transform:translateY(112px)}.bolt{opacity:1}}
+
+/* 成頁一齊拉落去睇，唔再困喺細框 */
+#app{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+.list{flex:none;min-height:40vh;overflow:visible;padding-bottom:24px}
+#addBar{position:sticky;bottom:0;z-index:10}
+#addBar.closed #addTodo,#addBar.closed #addNote{display:none!important}
+#addToggle{width:100%;height:44px}
+#addBar:not(.closed) #addToggle{display:none}

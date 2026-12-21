@@ -179,15 +179,22 @@ async function addTask() {
   const due = $('tDue').value ? new Date($('tDue').value).getTime() : null;
   if (due && due < Date.now()) { toast('時限已經過咗喇，揀遲啲'); return; }
   const r = await api('add', { title, due, penalty: $('tPen').value });
-  if (r.ok) { $('tTitle').value = ''; toast('記低咗！' + (due ? '記住 ' + fmtDue(due) + ' 前做' : '')); }
+  if (r.ok) { $('tTitle').value = ''; $('addBar').classList.add('closed'); toast('記低咗！' + (due ? '記住 ' + fmtDue(due) + ' 前做' : '')); }
 }
 $('tAdd').addEventListener('click', addTask);
+$('addToggle').addEventListener('click', () => {
+  $('addBar').classList.remove('closed');
+  setTimeout(() => (tab === 'note' ? $('nText') : $('tTitle')).focus(), 50);
+});
+document.addEventListener('click', (e) => {
+  if (!$('addBar').contains(e.target) && !$('addBar').classList.contains('closed') && !$('tTitle').value && !$('nText').value) $('addBar').classList.add('closed');
+});
 $('tTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
 async function addNote() {
   const text = $('nText').value.trim();
   if (!text) return;
   const r = await api('note', { text });
-  if (r.ok) $('nText').value = '';
+  if (r.ok) { $('nText').value = ''; $('addBar').classList.add('closed'); }
 }
 $('nAdd').addEventListener('click', addNote);
 $('nText').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote(); });
@@ -196,9 +203,10 @@ document.querySelectorAll('.tabBtn').forEach((b) => b.addEventListener('click', 
   tab = b.dataset.tab;
   document.querySelectorAll('.tabBtn').forEach((x) => x.classList.toggle('on', x === b));
   $('addBar').style.display = tab === 'rate' ? 'none' : 'flex';
+  $('addToggle').textContent = tab === 'note' ? '＋ 記一樣' : '＋ 加一樣';
   $('addTodo').style.display = tab === 'note' ? 'none' : 'flex';
   $('addNote').style.display = tab === 'note' ? 'flex' : 'none';
-  $('list').scrollTop = 0;
+  window.scrollTo(0, 0);
   render();
 }));
 $('resetBtn').addEventListener('click', () => {
