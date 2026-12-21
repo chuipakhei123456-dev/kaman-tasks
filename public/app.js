@@ -11,6 +11,10 @@ const BELL = (on) => '<svg width="24" height="24" viewBox="0 0 8 8" shape-render
 let S = null;
 let pass = store.get('pass');
 let tab = 'todo';
+let who = store.get('who');
+const MOODS = [['auto','自動'],['happy','開心'],['love','好愛你'],['normal','一般般'],['sad','唔開心'],['angry','嬲'],['furious','超嬲']];
+const MOOD_SAY = { happy: '乖仔', love: '好愛你！', normal: '', sad: '唔開心…', angry: '哼！', furious: '你死定喇！' };
+const TEAR = '<svg width="6" height="9" viewBox="0 0 2 3" shape-rendering="crispEdges"><rect x="0" y="1" width="2" height="2" fill="#5EB8FF"/><rect x="0" y="0" width="1" height="1" fill="#5EB8FF"/></svg>';
 
 async function api(path, body) {
   const res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json', 'x-pass': pass || '' }, body: JSON.stringify(body) } : { headers: { 'x-pass': pass || '' } });
@@ -60,14 +64,31 @@ function render() {
 
   // Kaman mood
   const gfChar = $('j-gf').closest('.char');
-  const angry = score < 50 || late.length > 0;
-  gfChar.classList.toggle('angry', angry);
+  const mood = S.mood && S.mood !== 'auto' ? S.mood : (score < 50 || late.length > 0 ? 'angry' : score >= 90 ? 'happy' : 'normal');
+  const angry = mood === 'angry' || mood === 'furious';
+  gfChar.classList.toggle('angry', mood === 'angry');
+  gfChar.classList.toggle('furious', mood === 'furious');
+  $('scene').classList.toggle('furious', mood === 'furious');
   $('mood').className = 'mood' + (angry ? ' anger' : '');
   $('mood').innerHTML = angry ? ANGER : '';
-  $('speech').textContent = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖仔' : score < 50 ? '哼！' : '';
+  curMood = mood;
+  let say;
+  if (S.mood && S.mood !== 'auto') say = S.moodMsg || MOOD_SAY[S.mood];
+  else say = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖仔' : score < 50 ? '哼！' : '';
+  $('speech').textContent = say;
+  $('scoreLabel').textContent = who === 'gf' ? '柏熙嘅乖仔分數' : '乖仔分數';
 
   // list
   const L = $('list');
+  if (tab === 'rate') {
+    const hist = S.adjust.length ? S.adjust.map((a) => '<div class="card"><div class="item"><span class="delta ' + (a.delta > 0 ? 'plus' : 'minus') + '">' + (a.delta > 0 ? '+' : '') + a.delta + '</span><div class="body"><div class="ttl">' + esc(a.reason || (a.delta > 0 ? 'Kaman 加分' : 'Kaman 扣分')) + '</div><div class="sub">' + fmtDue(a.created) + '</div></div>' + (who === 'gf' ? '<button class="del" data-del-adj="' + a.id + '" aria-label="刪除呢次評分">' + DEL + '</button>' : '') + '</div></div>').join('') : '<div class="empty">Kaman 未評過分</div>';
+    const ctrl = who === 'gf' ? '<div class="ctrl"><h3>而家心情</h3><div class="moods">' + MOODS.map((m) => '<button class="moodBtn' + ((S.mood || 'auto') === m[0] ? ' on' : '') + '" data-mood="' + m[0] + '">' + m[1] + '</button>').join('') + '</div>' +
+      '<label for="moodMsg" style="font-size:12px;color:#D0D0D0">想同佢講咩？（會喺你頭上個對話框出）</label><div class="row" style="gap:6px"><input id="moodMsg" class="textIn" style="flex:1;min-width:0" placeholder="例如：快啲覆我訊息" value="' + esc(S.moodMsg || '') + '"><button class="mcBtn green" id="moodSend" style="width:56px">講</button></div>' +
+      '<h3>評分</h3><label for="adjReason" style="font-size:12px;color:#D0D0D0">原因（可以唔打）</label><input id="adjReason" class="textIn" placeholder="例如：主動洗碗">' +
+      '<div class="adjs">' + [-20, -10, -5, 5, 10, 20].map((d) => '<button class="adjBtn ' + (d < 0 ? 'minus' : 'plus') + '" data-adj="' + d + '">' + (d > 0 ? '+' : '') + d + '</button>').join('') + '</div></div>' : '';
+    L.innerHTML = ctrl + '<div class="pix" style="color:#FFFF55;font-size:14px;margin-top:4px">評分紀錄</div>' + hist;
+    return;
+  }
   if (tab === 'note') {
     L.innerHTML = S.notes.length ? S.notes.map((n) => '<div class="card"><div class="item"><div class="body" style="padding-left:12px"><div class="ttl">' + esc(n.text) + '</div></div><button class="del" data-del-note="' + n.id + '" aria-label="刪除 ' + esc(n.text) + '">' + DEL + '</button></div></div>').join('')
       : '<div class="empty">未有要記嘅嘢。Kaman 講過嘅、佢鍾意乜唔鍾意乜，都可以記喺度。</div>';
@@ -112,6 +133,18 @@ $('list').addEventListener('click', async (e) => {
     if (t && confirm('刪除「' + t.title + '」？')) api('remove', { id: t.id });
     return;
   }
+  const md = e.target.closest('[data-mood]');
+  if (md) { const r = await api('mood', { mood: md.dataset.mood, msg: md.dataset.mood === 'auto' ? '' : (($('moodMsg') || {}).value || '') }); if (r.ok) { toast('已經轉咗表情'); jump('gf'); } return; }
+  if (e.target.closest('#moodSend')) { const r = await api('mood', { mood: S.mood === 'auto' ? 'normal' : S.mood, msg: $('moodMsg').value }); if (r.ok) toast('講咗俾佢聽'); return; }
+  const ad = e.target.closest('[data-adj]');
+  if (ad) {
+    const d = +ad.dataset.adj;
+    const r = await api('adjust', { delta: d, reason: $('adjReason').value });
+    if (r.ok) { toast((d > 0 ? '加咗 ' + d : '扣咗 ' + -d) + ' 分'); if (d > 0) { jump('me'); heart('gf'); } }
+    return;
+  }
+  const da = e.target.closest('[data-del-adj]');
+  if (da) { if (confirm('刪除呢次評分？')) api('adjustRemove', { id: +da.dataset.delAdj }); return; }
   const n = e.target.closest('[data-del-note]');
   if (n && confirm('刪除呢條？')) api('noteRemove', { id: +n.dataset.delNote });
 });
@@ -160,6 +193,7 @@ $('nText').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote()
 document.querySelectorAll('.tabBtn').forEach((b) => b.addEventListener('click', () => {
   tab = b.dataset.tab;
   document.querySelectorAll('.tabBtn').forEach((x) => x.classList.toggle('on', x === b));
+  $('addBar').style.display = tab === 'rate' ? 'none' : 'flex';
   $('addTodo').style.display = tab === 'note' ? 'none' : 'flex';
   $('addNote').style.display = tab === 'note' ? 'flex' : 'none';
   $('list').scrollTop = 0;
@@ -181,7 +215,7 @@ function heart(w) {
   setTimeout(() => h.remove(), 1150);
 }
 $('tapGf').addEventListener('click', () => {
-  if (S && S.score >= 50) { heart('gf'); jump('gf'); } else toast('Kaman：唔好嬲先啦，做好啲嘢先講！');
+  if (curMood === 'angry' || curMood === 'furious') toast('Kaman：唔好掂我！做好啲嘢先講！'); else if (curMood === 'sad') toast('Kaman：氹下我先…'); else { heart('gf'); jump('gf'); }
 });
 let toastT;
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2800); }
@@ -196,6 +230,23 @@ function fit() {
   $('sceneWrap').style.height = 'calc(' + Math.round(216 * s) + 'px + env(safe-area-inset-top))';
 }
 window.addEventListener('resize', fit);
+
+let curMood = 'normal';
+function tear() {
+  const t = document.createElement('div');
+  t.className = 'tear';
+  t.style.left = (Math.random() < 0.5 ? 6 : 16) + 'px';
+  t.style.top = '22px';
+  t.innerHTML = TEAR;
+  $('h-gf').appendChild(t);
+  setTimeout(() => t.remove(), 1250);
+}
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  if (curMood === 'love') { heart('gf'); setTimeout(() => heart('gf'), 300); }
+  else if (curMood === 'happy') heart('gf');
+  else if (curMood === 'sad') tear();
+}, 1400);
 
 // ---------- push notifications ----------
 function urlB64ToUint8(s) { const p = '='.repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }
@@ -219,18 +270,20 @@ $('bellBtn').addEventListener('click', async () => {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(S.vapid) });
     await savePassForSW();
-    await api('subscribe', { endpoint: sub.endpoint });
-    toast('通知開咗！到期前 2 個鐘同遲咗都會提你');
+    await api('subscribe', { endpoint: sub.endpoint, who });
+    toast(who === 'gf' ? '通知開咗！佢遲咗會話你知' : '通知開咗！到期前 2 個鐘、遲咗、Kaman 評分都會提你');
   } catch (e) { toast('開唔到通知：' + e.message); }
   bellState();
 });
 
 // ---------- gate & boot ----------
 function showGate(msg) { $('gate').hidden = false; $('passErr').textContent = msg || ''; }
+document.querySelectorAll('[data-who]').forEach((b) => b.addEventListener('click', () => { who = b.dataset.who; store.set('who', who); $('whoGate').hidden = true; boot(); }));
 $('passOk').addEventListener('click', () => { pass = $('passIn').value.trim(); store.set('pass', pass); $('gate').hidden = true; boot(); });
 $('passIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('passOk').click(); });
 async function boot() {
   if (!pass) { showGate(); return; }
+  if (who !== 'me' && who !== 'gf') { $('whoGate').hidden = false; return; }
   await load();
   savePassForSW();
   bellState();

@@ -24,9 +24,10 @@ async function state(db) {
   const now = Date.now();
   const m = await meta(db);
   const resetAt = parseInt(m.resetAt || '0', 10);
-  const [{ results: tasks }, { results: notes }] = await Promise.all([
+  const [{ results: tasks }, { results: notes }, { results: adj }] = await Promise.all([
     db.prepare('SELECT id, title, due, penalty, done, doneAt, created FROM tasks ORDER BY done, (due IS NULL), due, id').all(),
     db.prepare('SELECT id, text, created FROM notes ORDER BY id DESC').all(),
+    db.prepare('SELECT id, delta, reason, created FROM adjust ORDER BY id DESC LIMIT 100').all(),
   ]);
   let lost = 0;
   const out = tasks.map((t) => {
@@ -34,7 +35,9 @@ async function state(db) {
     if ((t.due || t.created) >= resetAt) lost += l;
     return { ...t, done: !!t.done, lost: l };
   });
-  return { now, score: 100 - lost, tasks: out, notes, resetAt, vapid: m.vapid_pub };
+  const bonus = adj.filter((a) => a.created >= resetAt).reduce((x, a) => x + a.delta, 0);
+  return { now, score: 100 - lost + bonus, tasks: out, notes, adjust: adj, resetAt, vapid: m.vapid_pub,
+    mood: m.mood || 'auto', moodMsg: m.moodMsg || '', moodAt: parseInt(m.moodAt || '0', 10) };
 }
 
 async function api(req, env, path) {
@@ -47,7 +50,9 @@ async function api(req, env, path) {
     const now = Date.now();
     const late = s.tasks.filter((t) => !t.done && t.due && t.due < now);
     const soon = s.tasks.filter((t) => !t.done && t.due && t.due >= now && t.due - now <= SOON_MS);
-    return json({ late: late.map((t) => t.title), soon: soon.map((t) => t.title), score: s.score });
+    const m = await meta(db);
+    const fresh = now - parseInt(m.lastMsgAt || '0', 10) < 3 * 60000;
+    return json({ late: late.map((t) => t.title), soon: soon.map((t) => t.title), score: s.score, msg: fresh ? m.lastMsg : '' });
   }
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   const b = await req.json();
@@ -80,6 +85,27 @@ async function api(req, env, path) {
     case 'noteRemove':
       await db.prepare('DELETE FROM notes WHERE id = ?1').bind(b.id).run();
       break;
+    case 'adjust': {
+      const delta = Math.max(-100, Math.min(100, parseInt(b.delta, 10) || 0));
+      if (!delta) return json({ error: '要揀加幾多定扣幾多' }, 400);
+      const reason = String(b.reason || '').trim().slice(0, 80);
+      await db.prepare('INSERT INTO adjust (delta, reason, created) VALUES (?1, ?2, ?3)').bind(delta, reason, now).run();
+      await db.batch([setMeta(db, 'lastMsg', (delta > 0 ? '加咗 ' + delta + ' 分' : '扣咗 ' + -delta + ' 分') + (reason ? '：' + reason : '')), setMeta(db, 'lastMsgAt', now)]);
+      await pushAll(env, await meta(db), 'me');
+      break;
+    }
+    case 'adjustRemove':
+      await db.prepare('DELETE FROM adjust WHERE id = ?1').bind(b.id).run();
+      break;
+    case 'mood': {
+      const ok = ['auto', 'happy', 'love', 'normal', 'sad', 'angry', 'furious'];
+      const mood = ok.includes(b.mood) ? b.mood : 'auto';
+      const msg = String(b.msg || '').trim().slice(0, 60);
+      await db.batch([setMeta(db, 'mood', mood), setMeta(db, 'moodMsg', msg), setMeta(db, 'moodAt', now),
+        setMeta(db, 'lastMsg', ({ auto: '心情變返正常', happy: '而家好開心', love: '好愛你', normal: '一般般', sad: '有啲唔開心', angry: '嬲緊你', furious: '超級嬲！' })[mood] + (msg ? '：' + msg : '')), setMeta(db, 'lastMsgAt', now)]);
+      await pushAll(env, await meta(db), 'me');
+      break;
+    }
     case 'reset':
       await setMeta(db, 'resetAt', now).run();
       break;
@@ -87,7 +113,7 @@ async function api(req, env, path) {
       const ep = String(b.endpoint || '');
       if (!/^https:\/\//.test(ep)) return json({ error: 'bad endpoint' }, 400);
       await db.batch([
-        db.prepare('INSERT OR IGNORE INTO subs (endpoint, created) VALUES (?1, ?2)').bind(ep, now),
+        db.prepare('INSERT INTO subs (endpoint, created, who) VALUES (?1, ?2, ?3) ON CONFLICT(endpoint) DO UPDATE SET who = excluded.who').bind(ep, now, b.who === 'gf' ? 'gf' : 'me'),
         setMeta(db, 'site', new URL(req.url).origin),
       ]);
       break;
@@ -114,8 +140,8 @@ async function vapidHeader(m, endpoint) {
   return 'vapid t=' + body + '.' + b64u(sig) + ', k=' + m.vapid_pub;
 }
 
-async function pushAll(env, m) {
-  const { results } = await env.DB.prepare('SELECT endpoint FROM subs').all();
+async function pushAll(env, m, who) {
+  const { results } = who ? await env.DB.prepare('SELECT endpoint FROM subs WHERE who = ?1 OR who IS NULL').bind(who).all() : await env.DB.prepare('SELECT endpoint FROM subs').all();
   for (const s of results) {
     try {
       const r = await fetch(s.endpoint, { method: 'POST', headers: { TTL: '3600', Urgency: 'high', Authorization: await vapidHeader(m, s.endpoint), 'Content-Length': '0' } });
