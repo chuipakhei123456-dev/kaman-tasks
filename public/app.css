@@ -101,7 +101,7 @@ button,input,select{font-family:inherit}
 @keyframes charge{0%,8%{transform:none}35%{transform:translateX(-112px)}45%{transform:translateX(-106px) translateY(-8px)}60%{transform:translateX(-112px)}90%,100%{transform:none}}
 .scene.hell #c-me .jumper{animation:hit 1.2s steps(1) infinite}
 @keyframes hit{0%,60%{transform:none;filter:none}62%{transform:translateX(-4px) rotate(-8deg);filter:brightness(2.2)}70%{transform:translateX(3px);filter:none}78%{transform:none}}
-.dmgNum{position:absolute;color:#FF3030;font-family:DotGothic16,sans-serif;font-size:16px;text-shadow:2px 2px 0 #000;animation:heart 1s ease-out forwards}
+.dmgNum{position:absolute;color:#FFF35A;font-family:DotGothic16,sans-serif;font-size:18px;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;animation:heart 1s ease-out forwards}
 @media (prefers-reduced-motion: reduce){.hellTint,.spiderWrap,.cloudWrap,.bolt,.scene.hell #c-pig,.scene.hell #c-me .jumper,.dmgNum{animation:none}.spiderWrap{transform:translateY(112px)}.bolt{opacity:1}}
 
 /* 成頁一齊拉落去睇，唔再困喺細框 */
@@ -111,3 +111,17 @@ button,input,select{font-family:inherit}
 #addBar.closed #addTodo,#addBar.closed #addNote{display:none!important}
 #addToggle{width:100%;height:44px}
 #addBar:not(.closed) #addToggle{display:none}
+
+/* 地獄怪物（自己設計） */
+.mob{position:absolute}.mob img{position:absolute;inset:0;width:100%;height:100%}
+.mob .f1,.mob .w1{animation:f1 .5s steps(1) infinite}.mob .f2,.mob .w2{opacity:0;animation:f2 .5s steps(1) infinite}
+.mob .w1{animation-duration:.25s}.mob .w2{animation-duration:.25s}
+.impWrap{left:96px;top:156px;width:33px;height:30px;animation:imp 1.8s ease-in-out infinite}
+@keyframes imp{0%,100%{transform:translateX(0)}40%{transform:translateX(26px)}50%{transform:translateX(30px) rotate(6deg)}60%{transform:translateX(26px)}}
+.batWrap{left:0;top:70px;width:33px;height:21px;animation:bat 4.5s linear infinite}
+@keyframes bat{0%{transform:translate(-40px,0)}30%{transform:translate(150px,60px)}40%{transform:translate(170px,50px)}70%{transform:translate(300px,-10px)}100%{transform:translate(430px,10px)}}
+.golemWrap{left:344px;top:132px;width:33px;height:30px;animation:golem 2s steps(1) infinite}
+@keyframes golem{50%{transform:translateY(-3px)}}
+.rockShot{position:absolute;left:340px;top:138px;width:12px;height:12px;opacity:0;animation:rock 2s linear infinite}
+@keyframes rock{0%,40%{opacity:0;transform:none}42%{opacity:1;transform:none}70%{opacity:1;transform:translate(-90px,-30px) rotate(180deg)}95%{opacity:1;transform:translate(-178px,4px) rotate(360deg)}100%{opacity:0;transform:translate(-178px,4px)}}
+@media (prefers-reduced-motion: reduce){.impWrap,.batWrap,.golemWrap,.rockShot,.mob img{animation:none}.mob .f2,.mob .w2{opacity:0}.batWrap{transform:translate(200px,40px)}}
