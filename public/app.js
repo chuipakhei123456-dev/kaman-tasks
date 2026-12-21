@@ -38,7 +38,7 @@ function span(ms) {
   const d = Math.floor(h / 24);
   return d + ' 日' + (h % 24 ? ' ' + (h % 24) + ' 個鐘' : '');
 }
-const RANKS = [[90, '模範老公'], [70, '合格老公'], [50, '要努力喇'], [30, '危險邊緣'], [-Infinity, '今晚瞓梳化']];
+const RANKS = [[90, '模範乖仔'], [70, '合格乖仔'], [50, '要努力喇'], [30, '危險邊緣'], [-Infinity, '今晚瞓梳化']];
 
 // ---------- render ----------
 function render() {
@@ -64,7 +64,7 @@ function render() {
   gfChar.classList.toggle('angry', angry);
   $('mood').className = 'mood' + (angry ? ' anger' : '');
   $('mood').innerHTML = angry ? ANGER : '';
-  $('speech').textContent = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖' : score < 50 ? '哼！' : '';
+  $('speech').textContent = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖仔' : score < 50 ? '哼！' : '';
 
   // list
   const L = $('list');
