@@ -73,6 +73,7 @@ function render() {
   $('mood').className = 'mood' + (angry ? ' anger' : '');
   $('mood').innerHTML = angry ? ANGER : '';
   curMood = mood;
+  applyBg();
   let say;
   if (S.mood && S.mood !== 'auto') say = S.moodMsg || MOOD_SAY[S.mood];
   else say = late.length ? '「' + late[0].title + '」遲咗喇！' : soon.length ? '記得「' + soon[0].title + '」呀，仲有 ' + span(soon[0].due - now) : score >= 90 ? '乖仔' : score < 50 ? '哼！' : '';
@@ -220,10 +221,13 @@ $('tapGf').addEventListener('click', () => {
 });
 let toastT;
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2800); }
+let timeBg = '/assets/bg.png';
+function applyBg() { const want = curMood === 'hell' ? '/assets/bg_hell.png' : timeBg; if (!$('bgImg').src.endsWith(want)) $('bgImg').src = want; }
 function updateTime() {
   let h;
   try { h = parseInt(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Hong_Kong' }).format(new Date()), 10); } catch (e) { h = new Date().getHours(); }
-  $('bgImg').src = '/assets/' + (h >= 6 && h < 17 ? 'bg' : h >= 17 && h < 19 ? 'bg_dusk' : 'bg_night') + '.png';
+  timeBg = '/assets/' + (h >= 6 && h < 17 ? 'bg' : h >= 17 && h < 19 ? 'bg_dusk' : 'bg_night') + '.png';
+  applyBg();
 }
 function fit() {
   const s = Math.min(window.innerWidth, 480) / 390;
